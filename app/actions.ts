@@ -35,7 +35,6 @@ function toGoalRecord(goal: {
   };
 }
 
-
 function toMonthRecord(month: {
   id: string;
   name: string;
@@ -82,7 +81,8 @@ export async function getMonths(): Promise<ActionResult<MonthRecord[]>> {
     if (!process.env.DATABASE_URL) {
       return {
         success: false,
-        error: 'DATABASE_URL is missing. Add your Neon pooled connection string and restart the app.',
+        error:
+          'DATABASE_URL is missing. Add your Neon pooled connection string and restart the app.',
       };
     }
 
@@ -101,7 +101,8 @@ export async function getMonths(): Promise<ActionResult<MonthRecord[]>> {
     console.error('getMonths failed:', error);
     return {
       success: false,
-      error: 'Could not load months. Check DATABASE_URL, the Neon database status, and that the initial migration has been applied.',
+      error:
+        'Could not load months. Check DATABASE_URL, the Neon database status, and that the initial migration has been applied.',
     };
   }
 }
@@ -117,7 +118,10 @@ export async function createMonth(
   }
 
   if (!Number.isInteger(year) || year < 1900 || year > 2200) {
-    return { success: false, error: 'Enter a valid year between 1900 and 2200.' };
+    return {
+      success: false,
+      error: 'Enter a valid year between 1900 and 2200.',
+    };
   }
 
   try {
@@ -158,7 +162,9 @@ export async function createMonth(
   }
 }
 
-export async function deleteMonth(monthId: string): Promise<ActionResult<null>> {
+export async function deleteMonth(
+  monthId: string,
+): Promise<ActionResult<null>> {
   if (!monthId) return { success: false, error: 'Missing month ID.' };
 
   try {
@@ -180,7 +186,10 @@ export async function updateGoal(
   achieved: number,
 ): Promise<ActionResult<GoalRecord>> {
   if (!goalId) return { success: false, error: 'Missing goal ID.' };
-  if (!isValidNonNegativeNumber(expected) || !isValidNonNegativeNumber(achieved)) {
+  if (
+    !isValidNonNegativeNumber(expected) ||
+    !isValidNonNegativeNumber(achieved)
+  ) {
     return {
       success: false,
       error: 'Goal values must be valid, non-negative numbers.',
@@ -217,10 +226,16 @@ export async function addCustomGoal(
     return { success: false, error: 'Enter a goal name of 1–60 characters.' };
   }
   if (!ALLOWED_UNITS.has(unit)) {
-    return { success: false, error: 'Choose days, hours, or times as the unit.' };
+    return {
+      success: false,
+      error: 'Choose days, hours, or times as the unit.',
+    };
   }
   if (!isValidNonNegativeNumber(expected)) {
-    return { success: false, error: 'Expected target must be a non-negative number.' };
+    return {
+      success: false,
+      error: 'Expected target must be a non-negative number.',
+    };
   }
 
   try {
@@ -231,7 +246,10 @@ export async function addCustomGoal(
     });
 
     if (!monthExists) {
-      return { success: false, error: 'This month no longer exists. Reload the page.' };
+      return {
+        success: false,
+        error: 'This month no longer exists. Reload the page.',
+      };
     }
 
     const currentMax = await db.goalCategory.aggregate({
