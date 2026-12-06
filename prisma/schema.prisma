@@ -1,0 +1,34 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+model Month {
+  id        String         @id @default(cuid())
+  name      String
+  year      Int
+  createdAt DateTime       @default(now())
+  goals     GoalCategory[]
+
+  @@unique([name, year])
+  @@index([year, createdAt])
+}
+
+model GoalCategory {
+  id        String   @id @default(cuid())
+  monthId   String
+  month     Month    @relation(fields: [monthId], references: [id], onDelete: Cascade)
+  name      String
+  unit      String   @default("days")
+  expected  Float    @default(0)
+  achieved  Float    @default(0)
+  sortOrder Int      @default(0)
+  createdAt DateTime @default(now())
+
+  @@index([monthId, sortOrder, id])
+}
