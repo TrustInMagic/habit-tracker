@@ -35,6 +35,7 @@ function toGoalRecord(goal: {
   };
 }
 
+
 function toMonthRecord(month: {
   id: string;
   name: string;
